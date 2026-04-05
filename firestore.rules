@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+    function isProfileOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.uid == "EnhQoweiwrW7TBpEQlMUeQRdpKb2" ||
+        request.auth.token.email == "princeraj3389@gmail.com" ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    // User Profiles
+    match /users/{uid} {
+      allow read: if isProfileOwner(uid) || isAdmin();
+      allow create: if isAuthenticated();
+      allow update: if isProfileOwner(uid) || isAdmin();
+    }
+
+    // Referral Codes (Publicly readable for verification)
+    match /referralCodes/{code} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Commissions
+    match /commissions/{id} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.referrerId || 
+        request.auth.uid == resource.data.referredUserId || 
+        isAdmin()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Customers
+    match /customers/{id} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.createdBy || isAdmin());
+      allow create: if isAuthenticated();
+      // User has no any right to delete or edit customer as per requirement
+      allow update, delete: if isAdmin();
+    }
+
+    // Bookings
+    match /bookings/{id} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // Requests
+    match /requests/{id} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // Services
+    match /services/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

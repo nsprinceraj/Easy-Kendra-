@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User registration details",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "mobile": { "type": "string" },
+        "email": { "type": "string" },
+        "dob": { "type": "string" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "pincode": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "address": { "type": "string" },
+        "education": { "type": "string" },
+        "occupation": { "type": "string" },
+        "pan": { "type": "string" },
+        "aadhaar": { "type": "string" },
+        "gst": { "type": "string" },
+        "msme": { "type": "string" },
+        "paid": { "type": "boolean" },
+        "isVerified": { "type": "boolean" },
+        "referralCode": { "type": "string" },
+        "referredBy": { "type": "string" },
+        "referralEarnings": { "type": "number" },
+        "referralCount": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "name", "mobile", "email", "dob", "gender", "pincode", "city", "state", "address", "education", "occupation", "pan", "aadhaar", "paid", "isVerified", "referralCode", "referralEarnings", "referralCount", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer details added by user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "mobile": { "type": "string" },
+        "email": { "type": "string" },
+        "pincode": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "address": { "type": "string" },
+        "aadhaar": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "mobile", "email", "pincode", "city", "state", "address", "aadhaar", "createdBy", "createdAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Service booking details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "serviceCategory": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "price": { "type": "number" },
+        "status": { "type": "string", "enum": ["created", "processing", "pending", "cancelled_customer", "cancelled_company"] },
+        "documents": { "type": "array" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "customerId", "customerName", "serviceCategory", "serviceName", "price", "status", "documents", "userId", "createdAt", "updatedAt"]
+    },
+    "ServiceRequest": {
+      "title": "Service Request",
+      "description": "User requests for customers, bookings or complaints",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["customer", "booking", "complaint"] },
+        "targetId": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "in-progress", "closed"] },
+        "userId": { "type": "string" },
+        "comments": { "type": "array" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "type", "subject", "message", "status", "userId", "comments", "createdAt"]
+    },
+    "ReferralCommission": {
+      "title": "Referral Commission",
+      "description": "Commissions earned by referrers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "referrerId": { "type": "string" },
+        "referredUserId": { "type": "string" },
+        "referredUserName": { "type": "string" },
+        "type": { "type": "string", "enum": ["registration", "service"] },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid"] },
+        "serviceName": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "referrerId", "referredUserId", "referredUserName", "type", "amount", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "UserProfile", "description": "User profiles" },
+    "/customers/{id}": { "schema": "Customer", "description": "Customer list" },
+    "/bookings/{id}": { "schema": "Booking", "description": "Booking list" },
+    "/requests/{id}": { "schema": "ServiceRequest", "description": "Service requests" },
+    "/commissions/{id}": { "schema": "ReferralCommission", "description": "Referral commissions" },
+    "/referralCodes/{code}": { "schema": "object", "description": "Mapping of referral codes to user IDs" }
+  }
+}

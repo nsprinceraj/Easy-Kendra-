@@ -1,0 +1,5 @@
+{
+  "name": "BizOps Mobile App",
+  "description": "A comprehensive mobile application for business operations, including customer management, service bookings, and request handling with AI-powered document verification.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"]
+}
